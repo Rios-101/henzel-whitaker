@@ -8,6 +8,7 @@ import {
 import { promisify } from 'node:util';
 import { cookies } from 'next/headers';
 import { db } from './store';
+import { isShowcase } from './runtime';
 
 const derive = promisify(scrypt);
 export const sessionCookie = 'hw_session';
@@ -61,6 +62,7 @@ export async function newSession(adminId: string) {
   });
 }
 export async function getAdmin() {
+  if (isShowcase()) return null;
   const token = (await cookies()).get(sessionCookie)?.value;
   if (!token) return null;
   const row = db()

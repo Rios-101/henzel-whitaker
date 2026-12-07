@@ -4,9 +4,12 @@ import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { defaultContent } from './default-content';
 import { contentSchema, type SiteContent } from './content-schema';
+import { isShowcase } from './runtime';
 
 const globalDb = globalThis as unknown as { hwDb?: DatabaseSync };
 export function db() {
+  if (isShowcase())
+    throw new Error('Persistent storage is disabled in the design preview.');
   if (globalDb.hwDb) return globalDb.hwDb;
   const file =
     process.env.DATABASE_PATH ||
@@ -37,6 +40,14 @@ export type ContentState = {
   publishedAt: string;
 };
 export function getContent(draft = false): ContentState {
+  if (isShowcase()) {
+    return {
+      content: structuredClone(defaultContent),
+      revision: 1,
+      updatedAt: '2026-12-05T00:00:00.000Z',
+      publishedAt: '2026-12-05T00:00:00.000Z',
+    };
+  }
   const row = db().prepare('SELECT * FROM content WHERE id=1').get()!;
   return {
     content: contentSchema.parse(

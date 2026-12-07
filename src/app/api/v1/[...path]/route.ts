@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
+import { isShowcase } from '@/lib/runtime';
 import { z } from 'zod';
 import {
   api,
@@ -88,7 +89,8 @@ export const GET = api(async (req) => {
   if (route === 'auth/session')
     return data({
       admin: await getAdmin(),
-      setupAvailable: process.env.NODE_ENV === 'development' && !hasAdmin(),
+      setupAvailable:
+        !isShowcase() && process.env.NODE_ENV === 'development' && !hasAdmin(),
     });
   await requireAdmin();
   if (route === 'admin/content') return data(getContent(true));

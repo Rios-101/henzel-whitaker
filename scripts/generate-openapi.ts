@@ -15,7 +15,7 @@ const response = (description: string, schema?: unknown) => ({
   ...(schema ? { content: json(schema) } : {}),
 });
 const errorResponses = Object.fromEntries(
-  [400, 401, 403, 404, 409, 413, 415, 422, 429, 500].map((status) => [
+  [400, 401, 403, 404, 409, 413, 415, 422, 429, 500, 503].map((status) => [
     String(status),
     { $ref: `#/components/responses/Error${status}` },
   ]),
@@ -83,9 +83,9 @@ const document = {
   openapi: '3.1.0',
   info: {
     title: 'Henzel & Whitaker Website API',
-    version: '1.0.0',
+    version: '1.1.0',
     description:
-      'Implemented Next.js API. Same-origin cookie authentication. All POST, PUT and PATCH requests must include an Origin matching SITE_URL (even server-to-server clients). Send JSON unless uploading raw image bytes. The website uses the local content repository on the server; a replacement backend must also replace that repository adapter. See docs/API-CONTRACT.md for behaviour, deployment constraints and extension work.',
+      'Implemented Next.js API. On Vercel or with SITE_MODE=showcase, only GET /content and GET /auth/session are enabled; all other operations return 503 SHOWCASE_MODE without accessing persistence. In full mode, same-origin cookie authentication applies. All POST, PUT and PATCH requests must include an Origin matching SITE_URL (even server-to-server clients). Send JSON unless uploading raw image bytes. The website uses the local content repository on the server; a replacement backend must also replace that repository adapter. See docs/API-CONTRACT.md for behaviour and integration notes.',
   },
   servers: [{ url: '/api/v1', description: 'Same-origin website API' }],
   tags: [{ name: 'Public' }, { name: 'Administration' }],
@@ -512,6 +512,7 @@ const document = {
               422: 'Invalid fields or image',
               429: 'Rate limit exceeded',
               500: 'Unexpected server error',
+              503: 'Design preview: persistence and administrator operations disabled',
             } as Record<string, string>
           )[code],
           ref('Error'),

@@ -355,7 +355,11 @@ function Fields({
       <div
         className={`admin-field ${longFields.has(fieldKey) || image ? 'field-wide' : ''}`}
       >
-        <label htmlFor={path}>{fieldKey === 'name' && path.startsWith('people') ? 'Full name' : labels[fieldKey] || fieldKey}</label>
+        <label htmlFor={path}>
+          {fieldKey === 'name' && path.startsWith('people')
+            ? 'Full name'
+            : labels[fieldKey] || fieldKey}
+        </label>
         {longFields.has(fieldKey) || fieldKey === 'title' ? (
           <textarea
             id={path}

@@ -1,0 +1,49 @@
+.showcase-note {
+  color: #58664e;
+  font-size: 11px;
+  line-height: 1.8;
+  margin: 0 0 24px;
+  padding: 12px 14px;
+  border-left: 2px solid #9aab87;
+  background: #e9eddf;
+}
+.newsletter-form .showcase-note {
+  margin: 20px 0 0;
+  background: transparent;
+}
+.showcase-form button:disabled {
+  cursor: not-allowed;
+}
+.showcase-admin {
+  min-height: 100vh;
+  padding: 40px max(25px, 6vw);
+}
+.showcase-admin-card {
+  max-width: 600px;
+  margin: 90px auto;
+}
+.showcase-admin-card > svg {
+  color: #718265;
+  margin-bottom: 25px;
+}
+.showcase-admin-card .eyebrow {
+  font-size: 10px;
+}
+.showcase-admin-card h1 {
+  font-size: clamp(60px, 8vw, 100px);
+  line-height: 0.95;
+  letter-spacing: -2px;
+  margin: 25px 0;
+}
+.showcase-admin-card p {
+  font-size: 14px;
+  line-height: 1.9;
+  color: #58664e;
+  max-width: 440px;
+  margin-bottom: 30px;
+}
+@media (max-width: 760px) {
+  .showcase-admin-card {
+    margin-top: 65px;
+  }
+}

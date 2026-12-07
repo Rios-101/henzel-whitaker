@@ -12,6 +12,7 @@ import type { SiteContent } from '@/lib/content-schema';
 import { Header } from './header';
 import { Footer } from './footer';
 import { EnquiryForm, NewsletterForm } from './forms';
+import { isShowcase } from '@/lib/runtime';
 
 export function Site({
   content: c,
@@ -21,6 +22,7 @@ export function Site({
   preview?: boolean;
 }) {
   const people = c.people.filter((p) => p.published);
+  const showcase = isShowcase();
   return (
     <div id="top">
       {preview && (
@@ -351,7 +353,7 @@ export function Site({
               <h2>{c.newsletter.title}</h2>
               <p>{c.newsletter.description}</p>
             </div>
-            <NewsletterForm />
+            <NewsletterForm showcase={showcase} />
           </div>
         </section>
         <section className="section contact-section" id="contact">
@@ -383,7 +385,7 @@ export function Site({
                 <span className="location-dot">{c.site.location}</span>
               </div>
             </div>
-            <EnquiryForm notice={c.contact.formNotice} />
+            <EnquiryForm notice={c.contact.formNotice} showcase={showcase} />
           </div>
         </section>
       </main>

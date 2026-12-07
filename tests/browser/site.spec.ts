@@ -172,8 +172,12 @@ test('create administrator, edit privately, publish, restore and upload', async 
   ).toContain('your next chapter');
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.locator('.admin-sidebar')).not.toBeInViewport();
-  await page.getByRole('button', { name:'Toggle workspace navigation' }).click();
-  await page.getByRole('button', { name:'Website content', exact:true }).click();
+  await page
+    .getByRole('button', { name: 'Toggle workspace navigation' })
+    .click();
+  await page
+    .getByRole('button', { name: 'Website content', exact: true })
+    .click();
   await expect(page.locator('.admin-sidebar')).not.toBeInViewport();
   await page.screenshot({
     path: 'test-results/admin-mobile.png',

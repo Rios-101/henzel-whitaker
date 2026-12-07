@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import { getContent } from '@/lib/store';
 import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
+import { isShowcase } from '@/lib/runtime';
 export const dynamic = 'force-dynamic';
 export default async function Information({
   params,
@@ -20,6 +21,23 @@ export default async function Information({
         <div className="article-body">
           {information === 'legal' ? (
             <p>{c.site.legalNotice}</p>
+          ) : isShowcase() ? (
+            <>
+              <h2>A preview of the website</h2>
+              <p>
+                This link is provided to review the website design. Enquiry
+                submissions, newsletter registration and administrator access
+                are disabled. No form entries are sent or stored by this
+                application in preview mode.
+              </p>
+              <p>
+                The final website’s privacy notice and contact details will be
+                confirmed before its live services are enabled. This preview
+                does not use analytics trackers or administrator session
+                cookies. The hosting platform may process technical request
+                information to serve the website.
+              </p>
+            </>
           ) : (
             <>
               <p>

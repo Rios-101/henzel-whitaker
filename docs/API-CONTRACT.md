@@ -1,12 +1,14 @@
 # Henzel & Whitaker API handover
 
-Version 1.0.0 · 5 December 2026
+Version 1.1.0 · 7 December 2026
 
 The executable contract is [openapi.json](openapi.json), OpenAPI 3.1. It describes the routes implemented in this project, rather than hypothetical endpoints. Import it into Postman, Swagger Editor or your preferred API client. Runtime validation and shared TypeScript types are in `src/lib/content-schema.ts`. Regenerate the contract with `npm run api:generate` after schema changes.
 
 ## Is a separate backend required?
 
 The application already includes a Next.js backend and a working SQLite database. A separate backend service is optional. A purely static export would remove the current admin, forms, sessions and live publishing functionality.
+
+On Vercel, the app now runs as a database-free design showcase automatically. `SITE_MODE=showcase` enables the same behaviour locally. In this mode, `GET /content` returns the bundled seed content and `GET /auth/session` returns `{ "admin": null, "setupAvailable": false }`. All other implemented API operations return HTTP 503 with error code `SHOWCASE_MODE` before authentication, request-body parsing, database access or file operations. The public form buttons are disabled and the admin page is informational. This mode is for presenting the design, not for collecting enquiries or testing account access.
 
 The current deployment target is one Node.js server with persistent disk storage. For serverless hosting or multiple application instances, replace SQLite with a shared database such as Postgres and move uploads to durable object storage. Preserve this API contract so the editor can continue to work.
 

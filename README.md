@@ -4,9 +4,11 @@ A Next.js website and content workspace, based on the firm's supplied HTML. Incl
 
 ## Vercel deployment status
 
-This version uses a local SQLite database and local uploaded images. It currently targets a Node.js server with persistent disk storage, and is **not ready for a full Vercel deployment**. Importing the repository into Vercel does not by itself make the database-backed pages, admin and forms work: Vercel Functions have a read-only application filesystem and temporary scratch storage. See [Vercel's filesystem documentation](https://vercel.com/docs/functions/runtimes#file-system-support).
+This project is ready to deploy to Vercel as a **front-end design preview**. On Vercel it automatically serves the bundled reference content without opening SQLite or writing to disk. The website's navigation, images and expandable practice/culture sections work normally. Enquiry and newsletter buttons are visibly disabled, `/admin` explains that this is a preview, and all persistence APIs return HTTP 503 `SHOWCASE_MODE`.
 
-Before deploying the full app to Vercel, connect a shared database and durable image storage, migrate `src/lib/store.ts`, authentication and media persistence, and set up the production administrator. The API handover describes these integration points. A read-only public design preview is also possible as a separate deployment change, but is not enabled in this version.
+To deploy: import `Rios-101/henzel-whitaker` in Vercel, keep the Next.js framework preset and the default `npm ci` / `npm run build` settings, select Node.js 24.x, and deploy. No database, administrator credentials or environment variables are needed for this preview. Vercel supplies `VERCEL=1`, which enables showcase mode. You can reproduce the same mode locally with `SITE_MODE=showcase`.
+
+Before enabling the full app on Vercel later, connect a shared SQL database and durable image storage, migrate `src/lib/store.ts`, authentication and media persistence, set up the production administrator, and update `src/lib/runtime.ts` to enable the connected backend. The API handover describes these integration points. The full SQLite-backed editor continues to work locally when showcase mode is not enabled.
 
 The public repository excludes local administrator accounts, messages, subscribers, uploaded media, environment secrets and database files. Local edits saved in the database are not included in the source seed automatically.
 
@@ -50,6 +52,7 @@ npm.cmd run lint
 npm.cmd run typecheck
 npm.cmd run test
 npm.cmd run test:e2e
+npm.cmd run test:showcase
 npm.cmd run build
 ```
 
@@ -57,7 +60,7 @@ Unit tests cover private drafts, publication, stale-write protection, recoverabl
 
 ## Production deployment
 
-Use a Node.js host with a persistent volume and a single application instance for this SQLite version. A static export does not support the editor or form API. Serverless platforms need a shared database and durable object storage first; do not deploy the local SQLite database on ephemeral filesystem storage.
+For the full database-backed app, use a Node.js host with a persistent volume and a single application instance for this SQLite version. A static export does not support the editor or form API. The Vercel design preview described above does not need a database. Enabling persistence on serverless platforms later requires a shared database and durable object storage; do not deploy the local SQLite database on ephemeral filesystem storage.
 
 Set `DATABASE_PATH` to an absolute database file on that volume and `SITE_URL` to the canonical HTTPS origin. For example:
 

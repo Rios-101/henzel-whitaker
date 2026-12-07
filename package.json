@@ -14,6 +14,7 @@
     "typecheck": "tsc --noEmit",
     "test": "tsx --test tests/*.test.ts",
     "test:e2e": "playwright test",
+    "test:showcase": "playwright test --config playwright.showcase.config.ts",
     "admin:create": "tsx scripts/create-admin.ts",
     "api:generate": "tsx scripts/generate-openapi.ts",
     "format": "prettier --write src scripts tests docs *.ts *.json *.mjs"

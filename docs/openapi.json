@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Henzel & Whitaker Website API",
-    "version": "1.0.0",
-    "description": "Implemented Next.js API. Same-origin cookie authentication. All POST, PUT and PATCH requests must include an Origin matching SITE_URL (even server-to-server clients). Send JSON unless uploading raw image bytes. The website uses the local content repository on the server; a replacement backend must also replace that repository adapter. See docs/API-CONTRACT.md for behaviour, deployment constraints and extension work."
+    "version": "1.1.0",
+    "description": "Implemented Next.js API. On Vercel or with SITE_MODE=showcase, only GET /content and GET /auth/session are enabled; all other operations return 503 SHOWCASE_MODE without accessing persistence. In full mode, same-origin cookie authentication applies. All POST, PUT and PATCH requests must include an Origin matching SITE_URL (even server-to-server clients). Send JSON unless uploading raw image bytes. The website uses the local content repository on the server; a replacement backend must also replace that repository adapter. See docs/API-CONTRACT.md for behaviour and integration notes."
   },
   "servers": [
     {
@@ -24,7 +24,9 @@
       "get": {
         "operationId": "getPublishedContent",
         "summary": "Published website content",
-        "tags": ["Public"],
+        "tags": [
+          "Public"
+        ],
         "security": [],
         "responses": {
           "200": {
@@ -66,6 +68,9 @@
           },
           "500": {
             "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
           }
         },
         "description": "Returns published content only. Unpublished people are omitted. Insight topics remain visible as teasers, but unpublished bodies and dates are blanked. revision and updatedAt describe the latest draft metadata; consumers must not infer draft text from these values."
@@ -75,7 +80,9 @@
       "get": {
         "operationId": "getSession",
         "summary": "Current session and local setup availability",
-        "tags": ["Public"],
+        "tags": [
+          "Public"
+        ],
         "security": [],
         "responses": {
           "200": {
@@ -84,13 +91,19 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["admin", "setupAvailable"],
+                  "required": [
+                    "admin",
+                    "setupAvailable"
+                  ],
                   "properties": {
                     "admin": {
                       "anyOf": [
                         {
                           "type": "object",
-                          "required": ["id", "email"],
+                          "required": [
+                            "id",
+                            "email"
+                          ],
                           "properties": {
                             "id": {
                               "type": "string",
@@ -144,6 +157,9 @@
           },
           "500": {
             "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
           }
         }
       }
@@ -152,7 +168,9 @@
       "post": {
         "operationId": "setupLocalAdministrator",
         "summary": "Create first administrator (local development only)",
-        "tags": ["Public"],
+        "tags": [
+          "Public"
+        ],
         "security": [],
         "responses": {
           "201": {
@@ -161,11 +179,16 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["admin"],
+                  "required": [
+                    "admin"
+                  ],
                   "properties": {
                     "admin": {
                       "type": "object",
-                      "required": ["id", "email"],
+                      "required": [
+                        "id",
+                        "email"
+                      ],
                       "properties": {
                         "id": {
                           "type": "string",
@@ -211,6 +234,9 @@
           },
           "500": {
             "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
           }
         },
         "description": "Only in development, on localhost/127.0.0.1, and when no administrator exists. Production setup uses the operator CLI. Sets the session cookie. Maximum 5 attempts per 15 minutes.",
@@ -230,7 +256,9 @@
       "post": {
         "operationId": "login",
         "summary": "Administrator sign-in",
-        "tags": ["Public"],
+        "tags": [
+          "Public"
+        ],
         "security": [],
         "responses": {
           "200": {
@@ -239,11 +267,16 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["admin"],
+                  "required": [
+                    "admin"
+                  ],
                   "properties": {
                     "admin": {
                       "type": "object",
-                      "required": ["id", "email"],
+                      "required": [
+                        "id",
+                        "email"
+                      ],
                       "properties": {
                         "id": {
                           "type": "string",
@@ -289,6 +322,9 @@
           },
           "500": {
             "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
           }
         },
         "description": "Sets hw_session cookie. Maximum 10 attempts per 15 minutes. No bearer tokens. Passwords are never returned.",
@@ -308,7 +344,9 @@
       "post": {
         "operationId": "logout",
         "summary": "Revoke current session",
-        "tags": ["Public"],
+        "tags": [
+          "Public"
+        ],
         "security": [],
         "responses": {
           "204": {
@@ -343,6 +381,9 @@
           },
           "500": {
             "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
           }
         }
       }
@@ -351,7 +392,9 @@
       "post": {
         "operationId": "changePassword",
         "summary": "Change password and revoke all existing sessions",
-        "tags": ["Administration"],
+        "tags": [
+          "Administration"
+        ],
         "security": [
           {
             "adminSession": []
@@ -364,7 +407,9 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["message"],
+                  "required": [
+                    "message"
+                  ],
                   "properties": {
                     "message": {
                       "type": "string"
@@ -403,6 +448,9 @@
           },
           "500": {
             "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
           }
         },
         "description": "Requires current password. Establishes a new session after revoking all existing sessions.",
@@ -412,7 +460,10 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["currentPassword", "password"],
+                "required": [
+                  "currentPassword",
+                  "password"
+                ],
                 "properties": {
                   "currentPassword": {
                     "type": "string",
@@ -435,7 +486,9 @@
       "get": {
         "operationId": "getDraftContent",
         "summary": "Read current website draft",
-        "tags": ["Administration"],
+        "tags": [
+          "Administration"
+        ],
         "security": [
           {
             "adminSession": []
@@ -481,13 +534,18 @@
           },
           "500": {
             "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
           }
         }
       },
       "put": {
         "operationId": "saveDraftContent",
         "summary": "Replace website draft",
-        "tags": ["Administration"],
+        "tags": [
+          "Administration"
+        ],
         "security": [
           {
             "adminSession": []
@@ -533,6 +591,9 @@
           },
           "500": {
             "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
           }
         },
         "description": "Atomically checks the expected revision, snapshots the previous draft, updates the draft, and increments revision. Live content does not change. Returns 409 if revision is stale. Maximum body: 250000 bytes. Unknown schema keys are stripped.",
@@ -542,7 +603,10 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["content", "revision"],
+                "required": [
+                  "content",
+                  "revision"
+                ],
                 "properties": {
                   "content": {
                     "$ref": "#/components/schemas/SiteContent"
@@ -562,7 +626,9 @@
       "post": {
         "operationId": "publishContent",
         "summary": "Publish saved draft",
-        "tags": ["Administration"],
+        "tags": [
+          "Administration"
+        ],
         "security": [
           {
             "adminSession": []
@@ -608,6 +674,9 @@
           },
           "500": {
             "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
           }
         },
         "description": "Copies the saved draft to the published snapshot atomically, increments revision and publishedAt. The editor saves unsaved edits first using PUT /admin/content. A concurrent write returns 409.",
@@ -627,7 +696,9 @@
       "get": {
         "operationId": "listRevisions",
         "summary": "List previous draft snapshots, newest first",
-        "tags": ["Administration"],
+        "tags": [
+          "Administration"
+        ],
         "security": [
           {
             "adminSession": []
@@ -640,14 +711,21 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["items"],
+                  "required": [
+                    "items"
+                  ],
                   "properties": {
                     "items": {
                       "type": "array",
                       "maxItems": 100,
                       "items": {
                         "type": "object",
-                        "required": ["id", "action", "createdAt", "adminEmail"],
+                        "required": [
+                          "id",
+                          "action",
+                          "createdAt",
+                          "adminEmail"
+                        ],
                         "properties": {
                           "id": {
                             "type": "string",
@@ -655,7 +733,11 @@
                           },
                           "action": {
                             "type": "string",
-                            "enum": ["save", "publish", "restore"]
+                            "enum": [
+                              "save",
+                              "publish",
+                              "restore"
+                            ]
                           },
                           "createdAt": {
                             "type": "string",
@@ -702,6 +784,9 @@
           },
           "500": {
             "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
           }
         },
         "description": "Each entry captures the draft BEFORE the named action. The latest 100 snapshots are retained. No article text or confidential message contents are included in this listing."
@@ -711,7 +796,9 @@
       "post": {
         "operationId": "restoreRevision",
         "summary": "Restore a snapshot to draft",
-        "tags": ["Administration"],
+        "tags": [
+          "Administration"
+        ],
         "security": [
           {
             "adminSession": []
@@ -757,6 +844,9 @@
           },
           "500": {
             "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
           }
         },
         "parameters": [
@@ -787,7 +877,9 @@
       "post": {
         "operationId": "createEnquiry",
         "summary": "Store an enquiry in the firm inbox",
-        "tags": ["Public"],
+        "tags": [
+          "Public"
+        ],
         "security": [],
         "responses": {
           "201": {
@@ -796,7 +888,10 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["id", "message"],
+                  "required": [
+                    "id",
+                    "message"
+                  ],
                   "properties": {
                     "id": {
                       "type": "string",
@@ -839,6 +934,9 @@
           },
           "500": {
             "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
           }
         },
         "description": "Stores the message without sending email. Explicit consent required. website is an anti-spam honeypot: a nonempty value produces the same response but no storage. Maximum 8 requests/hour; maximum JSON body 12000 bytes.",
@@ -858,7 +956,9 @@
       "post": {
         "operationId": "registerSubscriber",
         "summary": "Register interest in the newsletter",
-        "tags": ["Public"],
+        "tags": [
+          "Public"
+        ],
         "security": [],
         "responses": {
           "202": {
@@ -867,7 +967,9 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["message"],
+                  "required": [
+                    "message"
+                  ],
                   "properties": {
                     "message": {
                       "type": "string"
@@ -906,6 +1008,9 @@
           },
           "500": {
             "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
           }
         },
         "description": "Stores a lowercased email and consent timestamp. Duplicate addresses receive the same response. Does not send mail or perform double opt-in. Honeypot website values are ignored without storage. Maximum 10 requests/hour; body <=2000 bytes.",
@@ -925,7 +1030,9 @@
       "get": {
         "operationId": "listEnquiries",
         "summary": "Latest 500 enquiries, newest first",
-        "tags": ["Administration"],
+        "tags": [
+          "Administration"
+        ],
         "security": [
           {
             "adminSession": []
@@ -938,7 +1045,9 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["items"],
+                  "required": [
+                    "items"
+                  ],
                   "properties": {
                     "items": {
                       "type": "array",
@@ -981,6 +1090,9 @@
           },
           "500": {
             "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
           }
         }
       }
@@ -989,7 +1101,9 @@
       "patch": {
         "operationId": "updateEnquiryStatus",
         "summary": "Mark an enquiry new, read or archived",
-        "tags": ["Administration"],
+        "tags": [
+          "Administration"
+        ],
         "security": [
           {
             "adminSession": []
@@ -1002,7 +1116,10 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["id", "status"],
+                  "required": [
+                    "id",
+                    "status"
+                  ],
                   "properties": {
                     "id": {
                       "type": "string",
@@ -1010,7 +1127,11 @@
                     },
                     "status": {
                       "type": "string",
-                      "enum": ["new", "read", "archived"]
+                      "enum": [
+                        "new",
+                        "read",
+                        "archived"
+                      ]
                     }
                   }
                 }
@@ -1046,6 +1167,9 @@
           },
           "500": {
             "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
           }
         },
         "parameters": [
@@ -1065,11 +1189,17 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["status"],
+                "required": [
+                  "status"
+                ],
                 "properties": {
                   "status": {
                     "type": "string",
-                    "enum": ["new", "read", "archived"]
+                    "enum": [
+                      "new",
+                      "read",
+                      "archived"
+                    ]
                   }
                 }
               }
@@ -1082,7 +1212,9 @@
       "get": {
         "operationId": "listSubscribers",
         "summary": "Latest 500 registrations, newest first",
-        "tags": ["Administration"],
+        "tags": [
+          "Administration"
+        ],
         "security": [
           {
             "adminSession": []
@@ -1095,14 +1227,20 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["items"],
+                  "required": [
+                    "items"
+                  ],
                   "properties": {
                     "items": {
                       "type": "array",
                       "maxItems": 500,
                       "items": {
                         "type": "object",
-                        "required": ["id", "email", "consentAt"],
+                        "required": [
+                          "id",
+                          "email",
+                          "consentAt"
+                        ],
                         "properties": {
                           "id": {
                             "type": "string",
@@ -1153,6 +1291,9 @@
           },
           "500": {
             "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
           }
         }
       }
@@ -1161,7 +1302,9 @@
       "post": {
         "operationId": "uploadImage",
         "summary": "Upload and optimise a website image",
-        "tags": ["Administration"],
+        "tags": [
+          "Administration"
+        ],
         "security": [
           {
             "adminSession": []
@@ -1174,7 +1317,10 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["id", "url"],
+                  "required": [
+                    "id",
+                    "url"
+                  ],
                   "properties": {
                     "id": {
                       "type": "string",
@@ -1220,6 +1366,9 @@
           },
           "500": {
             "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
           }
         },
         "description": "Send the file as raw request bytes (not multipart). Maximum 5 MiB input and 40 megapixels. Sharp validates, rotates, resizes within 2000x2000, strips metadata and converts to WebP. Maximum 30 uploads/hour. Uploads are publicly readable immediately: do not upload confidential material.",
@@ -1252,7 +1401,9 @@
       "get": {
         "operationId": "getImage",
         "summary": "Read a public uploaded image",
-        "tags": ["Public"],
+        "tags": [
+          "Public"
+        ],
         "security": [],
         "parameters": [
           {
@@ -1525,7 +1676,10 @@
                   "maxLength": 1200
                 }
               },
-              "required": ["title", "description"]
+              "required": [
+                "title",
+                "description"
+              ]
             }
           },
           "practiceIntro": {
@@ -1547,7 +1701,11 @@
                 "maxLength": 1200
               }
             },
-            "required": ["eyebrow", "title", "description"]
+            "required": [
+              "eyebrow",
+              "title",
+              "description"
+            ]
           },
           "practices": {
             "minItems": 1,
@@ -1587,7 +1745,13 @@
                   }
                 }
               },
-              "required": ["id", "category", "title", "description", "services"]
+              "required": [
+                "id",
+                "category",
+                "title",
+                "description",
+                "services"
+              ]
             }
           },
           "peopleIntro": {
@@ -1609,7 +1773,11 @@
                 "maxLength": 1200
               }
             },
-            "required": ["eyebrow", "title", "description"]
+            "required": [
+              "eyebrow",
+              "title",
+              "description"
+            ]
           },
           "people": {
             "maxItems": 30,
@@ -1645,7 +1813,14 @@
                   "type": "boolean"
                 }
               },
-              "required": ["id", "name", "role", "bio", "photo", "published"]
+              "required": [
+                "id",
+                "name",
+                "role",
+                "bio",
+                "photo",
+                "published"
+              ]
             }
           },
           "culture": {
@@ -1684,11 +1859,19 @@
                       "maxLength": 1200
                     }
                   },
-                  "required": ["title", "description"]
+                  "required": [
+                    "title",
+                    "description"
+                  ]
                 }
               }
             },
-            "required": ["eyebrow", "title", "description", "values"]
+            "required": [
+              "eyebrow",
+              "title",
+              "description",
+              "values"
+            ]
           },
           "quote": {
             "type": "object",
@@ -1704,7 +1887,10 @@
                 "maxLength": 180
               }
             },
-            "required": ["text", "attribution"]
+            "required": [
+              "text",
+              "attribution"
+            ]
           },
           "insightsIntro": {
             "type": "object",
@@ -1725,7 +1911,11 @@
                 "maxLength": 1200
               }
             },
-            "required": ["eyebrow", "title", "description"]
+            "required": [
+              "eyebrow",
+              "title",
+              "description"
+            ]
           },
           "insights": {
             "maxItems": 40,
@@ -1804,7 +1994,11 @@
                 "maxLength": 1200
               }
             },
-            "required": ["eyebrow", "title", "description"]
+            "required": [
+              "eyebrow",
+              "title",
+              "description"
+            ]
           },
           "contact": {
             "type": "object",
@@ -1830,7 +2024,12 @@
                 "maxLength": 1200
               }
             },
-            "required": ["eyebrow", "title", "description", "formNotice"]
+            "required": [
+              "eyebrow",
+              "title",
+              "description",
+              "formNotice"
+            ]
           }
         },
         "required": [
@@ -1853,7 +2052,12 @@
       },
       "ContentState": {
         "type": "object",
-        "required": ["content", "revision", "updatedAt", "publishedAt"],
+        "required": [
+          "content",
+          "revision",
+          "updatedAt",
+          "publishedAt"
+        ],
         "properties": {
           "content": {
             "$ref": "#/components/schemas/SiteContent"
@@ -1887,11 +2091,16 @@
             "maxLength": 128
           }
         },
-        "required": ["email", "password"]
+        "required": [
+          "email",
+          "password"
+        ]
       },
       "RevisionInput": {
         "type": "object",
-        "required": ["revision"],
+        "required": [
+          "revision"
+        ],
         "properties": {
           "revision": {
             "type": "integer",
@@ -1944,7 +2153,13 @@
             "maxLength": 200
           }
         },
-        "required": ["name", "email", "area", "message", "consent"]
+        "required": [
+          "name",
+          "email",
+          "area",
+          "message",
+          "consent"
+        ]
       },
       "SubscriptionInput": {
         "type": "object",
@@ -1965,7 +2180,10 @@
             "maxLength": 200
           }
         },
-        "required": ["email", "consent"]
+        "required": [
+          "email",
+          "consent"
+        ]
       },
       "Enquiry": {
         "type": "object",
@@ -2002,7 +2220,11 @@
           },
           "status": {
             "type": "string",
-            "enum": ["new", "read", "archived"]
+            "enum": [
+              "new",
+              "read",
+              "archived"
+            ]
           },
           "createdAt": {
             "type": "string",
@@ -2012,11 +2234,16 @@
       },
       "Error": {
         "type": "object",
-        "required": ["error"],
+        "required": [
+          "error"
+        ],
         "properties": {
           "error": {
             "type": "object",
-            "required": ["code", "message"],
+            "required": [
+              "code",
+              "message"
+            ],
             "properties": {
               "code": {
                 "type": "string",
@@ -2150,6 +2377,16 @@
       },
       "Error500": {
         "description": "Unexpected server error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Error503": {
+        "description": "Design preview: persistence and administrator operations disabled",
         "content": {
           "application/json": {
             "schema": {

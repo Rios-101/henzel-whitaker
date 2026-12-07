@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { z, ZodError } from 'zod';
 import { getAdmin } from './auth';
 import { ConflictError, rateLimit } from './store';
+import { isShowcase } from './runtime';
 
 export class HttpError extends Error {
   constructor(
@@ -25,6 +26,17 @@ export const failure = (
 export function api(handler: (req: Request) => Promise<Response>) {
   return async (req: Request) => {
     try {
+      const publicRead =
+        req.method === 'GET' &&
+        ['/api/v1/content', '/api/v1/auth/session'].includes(
+          new URL(req.url).pathname,
+        );
+      if (isShowcase() && !publicRead)
+        throw new HttpError(
+          503,
+          'SHOWCASE_MODE',
+          'This is a design preview. Submissions and administrator access are not enabled.',
+        );
       return await handler(req);
     } catch (error) {
       if (error instanceof HttpError)

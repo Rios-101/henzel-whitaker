@@ -15,14 +15,21 @@ async function submit(endpoint: string, body: unknown) {
     throw new Error(result.error?.message || 'Please try again.');
   return result;
 }
-export function EnquiryForm({ notice }: { notice: string }) {
+export function EnquiryForm({
+  notice,
+  showcase = false,
+}: {
+  notice: string;
+  showcase?: boolean;
+}) {
   const [state, setState] = useState<'idle' | 'loading' | 'success'>('idle');
   const [error, setError] = useState('');
   return (
     <form
-      className="enquiry-form"
+      className={`enquiry-form${showcase ? ' showcase-form' : ''}`}
       onSubmit={async (event) => {
         event.preventDefault();
+        if (showcase) return;
         setError('');
         setState('loading');
         const form = event.currentTarget;
@@ -64,6 +71,11 @@ export function EnquiryForm({ notice }: { notice: string }) {
         </div>
       ) : (
         <>
+          {showcase && (
+            <p className="showcase-note">
+              Design preview — this form does not send or save messages.
+            </p>
+          )}
           <div className="form-row">
             <label>
               Full name
@@ -140,7 +152,7 @@ export function EnquiryForm({ notice }: { notice: string }) {
           <div className="form-submit">
             <button
               className="button button-dark"
-              disabled={state === 'loading'}
+              disabled={showcase || state === 'loading'}
             >
               {state === 'loading' ? (
                 <>
@@ -159,15 +171,16 @@ export function EnquiryForm({ notice }: { notice: string }) {
     </form>
   );
 }
-export function NewsletterForm() {
+export function NewsletterForm({ showcase = false }: { showcase?: boolean }) {
   const [status, setStatus] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
   return (
     <form
-      className="newsletter-form"
+      className={`newsletter-form${showcase ? ' showcase-form' : ''}`}
       onSubmit={async (event) => {
         event.preventDefault();
+        if (showcase) return;
         setLoading(true);
         setStatus('');
         setError(false);
@@ -201,7 +214,10 @@ export function NewsletterForm() {
           autoComplete="email"
           required
         />
-        <button aria-label="Subscribe to the briefing" disabled={loading}>
+        <button
+          aria-label="Subscribe to the briefing"
+          disabled={showcase || loading}
+        >
           {loading ? <Loader2 className="spin" /> : <ArrowUpRight />}
         </button>
       </div>
@@ -220,6 +236,11 @@ export function NewsletterForm() {
           autoComplete="off"
         />
       </div>
+      {showcase && (
+        <p className="showcase-note">
+          Design preview — newsletter registration is not active.
+        </p>
+      )}
       {status && (
         <p
           role={error ? 'alert' : 'status'}
