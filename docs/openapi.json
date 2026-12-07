@@ -1,0 +1,2363 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Henzel & Whitaker Website API",
+    "version": "1.0.0",
+    "description": "Implemented Next.js API. Same-origin cookie authentication. All POST, PUT and PATCH requests must include an Origin matching SITE_URL (even server-to-server clients). Send JSON unless uploading raw image bytes. The website uses the local content repository on the server; a replacement backend must also replace that repository adapter. See docs/API-CONTRACT.md for behaviour, deployment constraints and extension work."
+  },
+  "servers": [
+    {
+      "url": "/api/v1",
+      "description": "Same-origin website API"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Public"
+    },
+    {
+      "name": "Administration"
+    }
+  ],
+  "paths": {
+    "/content": {
+      "get": {
+        "operationId": "getPublishedContent",
+        "summary": "Published website content",
+        "tags": ["Public"],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContentState"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "description": "Returns published content only. Unpublished people are omitted. Insight topics remain visible as teasers, but unpublished bodies and dates are blanked. revision and updatedAt describe the latest draft metadata; consumers must not infer draft text from these values."
+      }
+    },
+    "/auth/session": {
+      "get": {
+        "operationId": "getSession",
+        "summary": "Current session and local setup availability",
+        "tags": ["Public"],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["admin", "setupAvailable"],
+                  "properties": {
+                    "admin": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "required": ["id", "email"],
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "email": {
+                              "type": "string",
+                              "format": "email"
+                            }
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "setupAvailable": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        }
+      }
+    },
+    "/auth/setup": {
+      "post": {
+        "operationId": "setupLocalAdministrator",
+        "summary": "Create first administrator (local development only)",
+        "tags": ["Public"],
+        "security": [],
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["admin"],
+                  "properties": {
+                    "admin": {
+                      "type": "object",
+                      "required": ["id", "email"],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "email": {
+                          "type": "string",
+                          "format": "email"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "description": "Only in development, on localhost/127.0.0.1, and when no administrator exists. Production setup uses the operator CLI. Sets the session cookie. Maximum 5 attempts per 15 minutes.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Credentials"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "operationId": "login",
+        "summary": "Administrator sign-in",
+        "tags": ["Public"],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["admin"],
+                  "properties": {
+                    "admin": {
+                      "type": "object",
+                      "required": ["id", "email"],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "email": {
+                          "type": "string",
+                          "format": "email"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "description": "Sets hw_session cookie. Maximum 10 attempts per 15 minutes. No bearer tokens. Passwords are never returned.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Credentials"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "operationId": "logout",
+        "summary": "Revoke current session",
+        "tags": ["Public"],
+        "security": [],
+        "responses": {
+          "204": {
+            "description": "Session revoked; no response body"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        }
+      }
+    },
+    "/auth/password": {
+      "post": {
+        "operationId": "changePassword",
+        "summary": "Change password and revoke all existing sessions",
+        "tags": ["Administration"],
+        "security": [
+          {
+            "adminSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["message"],
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "description": "Requires current password. Establishes a new session after revoking all existing sessions.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["currentPassword", "password"],
+                "properties": {
+                  "currentPassword": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 12,
+                    "maxLength": 128
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/content": {
+      "get": {
+        "operationId": "getDraftContent",
+        "summary": "Read current website draft",
+        "tags": ["Administration"],
+        "security": [
+          {
+            "adminSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContentState"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        }
+      },
+      "put": {
+        "operationId": "saveDraftContent",
+        "summary": "Replace website draft",
+        "tags": ["Administration"],
+        "security": [
+          {
+            "adminSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContentState"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "description": "Atomically checks the expected revision, snapshots the previous draft, updates the draft, and increments revision. Live content does not change. Returns 409 if revision is stale. Maximum body: 250000 bytes. Unknown schema keys are stripped.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["content", "revision"],
+                "properties": {
+                  "content": {
+                    "$ref": "#/components/schemas/SiteContent"
+                  },
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/content/publish": {
+      "post": {
+        "operationId": "publishContent",
+        "summary": "Publish saved draft",
+        "tags": ["Administration"],
+        "security": [
+          {
+            "adminSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContentState"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "description": "Copies the saved draft to the published snapshot atomically, increments revision and publishedAt. The editor saves unsaved edits first using PUT /admin/content. A concurrent write returns 409.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RevisionInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/revisions": {
+      "get": {
+        "operationId": "listRevisions",
+        "summary": "List previous draft snapshots, newest first",
+        "tags": ["Administration"],
+        "security": [
+          {
+            "adminSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["items"],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "maxItems": 100,
+                      "items": {
+                        "type": "object",
+                        "required": ["id", "action", "createdAt", "adminEmail"],
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "action": {
+                            "type": "string",
+                            "enum": ["save", "publish", "restore"]
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "adminEmail": {
+                            "type": "string",
+                            "format": "email"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "description": "Each entry captures the draft BEFORE the named action. The latest 100 snapshots are retained. No article text or confidential message contents are included in this listing."
+      }
+    },
+    "/admin/revisions/{id}/restore": {
+      "post": {
+        "operationId": "restoreRevision",
+        "summary": "Restore a snapshot to draft",
+        "tags": ["Administration"],
+        "security": [
+          {
+            "adminSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContentState"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "description": "Does not publish. Preserves the draft being replaced as another snapshot. Returns 404 for a missing snapshot and 409 for stale expected revision.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RevisionInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/enquiries": {
+      "post": {
+        "operationId": "createEnquiry",
+        "summary": "Store an enquiry in the firm inbox",
+        "tags": ["Public"],
+        "security": [],
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["id", "message"],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "description": "Stores the message without sending email. Explicit consent required. website is an anti-spam honeypot: a nonempty value produces the same response but no storage. Maximum 8 requests/hour; maximum JSON body 12000 bytes.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnquiryInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/subscriptions": {
+      "post": {
+        "operationId": "registerSubscriber",
+        "summary": "Register interest in the newsletter",
+        "tags": ["Public"],
+        "security": [],
+        "responses": {
+          "202": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["message"],
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "description": "Stores a lowercased email and consent timestamp. Duplicate addresses receive the same response. Does not send mail or perform double opt-in. Honeypot website values are ignored without storage. Maximum 10 requests/hour; body <=2000 bytes.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubscriptionInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/enquiries": {
+      "get": {
+        "operationId": "listEnquiries",
+        "summary": "Latest 500 enquiries, newest first",
+        "tags": ["Administration"],
+        "security": [
+          {
+            "adminSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["items"],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "maxItems": 500,
+                      "items": {
+                        "$ref": "#/components/schemas/Enquiry"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        }
+      }
+    },
+    "/admin/enquiries/{id}": {
+      "patch": {
+        "operationId": "updateEnquiryStatus",
+        "summary": "Mark an enquiry new, read or archived",
+        "tags": ["Administration"],
+        "security": [
+          {
+            "adminSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["id", "status"],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": ["new", "read", "archived"]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["status"],
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": ["new", "read", "archived"]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/subscribers": {
+      "get": {
+        "operationId": "listSubscribers",
+        "summary": "Latest 500 registrations, newest first",
+        "tags": ["Administration"],
+        "security": [
+          {
+            "adminSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["items"],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "maxItems": 500,
+                      "items": {
+                        "type": "object",
+                        "required": ["id", "email", "consentAt"],
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "email": {
+                            "type": "string",
+                            "format": "email"
+                          },
+                          "consentAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        }
+      }
+    },
+    "/admin/media": {
+      "post": {
+        "operationId": "uploadImage",
+        "summary": "Upload and optimise a website image",
+        "tags": ["Administration"],
+        "security": [
+          {
+            "adminSession": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["id", "url"],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9-]{36}\\.webp$"
+                    },
+                    "url": {
+                      "type": "string",
+                      "examples": [
+                        "/api/v1/media/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa.webp"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "description": "Send the file as raw request bytes (not multipart). Maximum 5 MiB input and 40 megapixels. Sharp validates, rotates, resizes within 2000x2000, strips metadata and converts to WebP. Maximum 30 uploads/hour. Uploads are publicly readable immediately: do not upload confidential material.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "image/jpeg": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "image/png": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "image/webp": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/media/{filename}": {
+      "get": {
+        "operationId": "getImage",
+        "summary": "Read a public uploaded image",
+        "tags": ["Public"],
+        "security": [],
+        "parameters": [
+          {
+            "name": "filename",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9-]{36}\\.webp$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "WebP image. Immutable cache for one year.",
+            "content": {
+              "image/webp": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "adminSession": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "hw_session",
+        "description": "Opaque random session token, stored hashed on the server. HttpOnly, SameSite=Strict, Path=/, 8 hour expiry; Secure in production."
+      }
+    },
+    "schemas": {
+      "SiteContent": {
+        "type": "object",
+        "properties": {
+          "site": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 180
+              },
+              "descriptor": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 180
+              },
+              "tagline": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 180
+              },
+              "location": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 180
+              },
+              "email": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "const": ""
+                  },
+                  {
+                    "type": "string",
+                    "format": "email",
+                    "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                  }
+                ]
+              },
+              "phone": {
+                "type": "string",
+                "maxLength": 80
+              },
+              "address": {
+                "type": "string",
+                "maxLength": 1200
+              },
+              "linkedIn": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "const": ""
+                  },
+                  {
+                    "type": "string",
+                    "format": "starts_with",
+                    "pattern": "^https:\\/\\/.*"
+                  }
+                ]
+              },
+              "instagram": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "const": ""
+                  },
+                  {
+                    "type": "string",
+                    "format": "starts_with",
+                    "pattern": "^https:\\/\\/.*"
+                  }
+                ]
+              },
+              "x": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "const": ""
+                  },
+                  {
+                    "type": "string",
+                    "format": "starts_with",
+                    "pattern": "^https:\\/\\/.*"
+                  }
+                ]
+              },
+              "seoTitle": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 180
+              },
+              "seoDescription": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 320
+              },
+              "footerText": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1200
+              },
+              "legalNotice": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1200
+              }
+            },
+            "required": [
+              "name",
+              "descriptor",
+              "tagline",
+              "location",
+              "email",
+              "phone",
+              "address",
+              "linkedIn",
+              "instagram",
+              "x",
+              "seoTitle",
+              "seoDescription",
+              "footerText",
+              "legalNotice"
+            ]
+          },
+          "hero": {
+            "type": "object",
+            "properties": {
+              "eyebrow": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 180
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 180
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1200
+              },
+              "image": {
+                "type": "string",
+                "maxLength": 1000
+              },
+              "imageAlt": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 180
+              },
+              "note": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 180
+              }
+            },
+            "required": [
+              "eyebrow",
+              "title",
+              "description",
+              "image",
+              "imageAlt",
+              "note"
+            ]
+          },
+          "about": {
+            "type": "object",
+            "properties": {
+              "eyebrow": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 180
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 180
+              },
+              "paragraphs": {
+                "minItems": 1,
+                "maxItems": 6,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1200
+                }
+              },
+              "image": {
+                "type": "string",
+                "maxLength": 1000
+              },
+              "imageAlt": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 180
+              },
+              "imageCaption": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 180
+              }
+            },
+            "required": [
+              "eyebrow",
+              "title",
+              "paragraphs",
+              "image",
+              "imageAlt",
+              "imageCaption"
+            ]
+          },
+          "principles": {
+            "minItems": 1,
+            "maxItems": 6,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 180
+                },
+                "description": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1200
+                }
+              },
+              "required": ["title", "description"]
+            }
+          },
+          "practiceIntro": {
+            "type": "object",
+            "properties": {
+              "eyebrow": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 180
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 180
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1200
+              }
+            },
+            "required": ["eyebrow", "title", "description"]
+          },
+          "practices": {
+            "minItems": 1,
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "maxLength": 100,
+                  "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                },
+                "category": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 180
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 180
+                },
+                "description": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1200
+                },
+                "services": {
+                  "minItems": 1,
+                  "maxItems": 20,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 180
+                  }
+                }
+              },
+              "required": ["id", "category", "title", "description", "services"]
+            }
+          },
+          "peopleIntro": {
+            "type": "object",
+            "properties": {
+              "eyebrow": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 180
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 180
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1200
+              }
+            },
+            "required": ["eyebrow", "title", "description"]
+          },
+          "people": {
+            "maxItems": 30,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "maxLength": 100,
+                  "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 180
+                },
+                "role": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 180
+                },
+                "bio": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1200
+                },
+                "photo": {
+                  "type": "string",
+                  "maxLength": 1000
+                },
+                "published": {
+                  "type": "boolean"
+                }
+              },
+              "required": ["id", "name", "role", "bio", "photo", "published"]
+            }
+          },
+          "culture": {
+            "type": "object",
+            "properties": {
+              "eyebrow": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 180
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 180
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1200
+              },
+              "values": {
+                "minItems": 1,
+                "maxItems": 10,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 180
+                    },
+                    "description": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 1200
+                    }
+                  },
+                  "required": ["title", "description"]
+                }
+              }
+            },
+            "required": ["eyebrow", "title", "description", "values"]
+          },
+          "quote": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1200
+              },
+              "attribution": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 180
+              }
+            },
+            "required": ["text", "attribution"]
+          },
+          "insightsIntro": {
+            "type": "object",
+            "properties": {
+              "eyebrow": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 180
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 180
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1200
+              }
+            },
+            "required": ["eyebrow", "title", "description"]
+          },
+          "insights": {
+            "maxItems": 40,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "slug": {
+                  "type": "string",
+                  "maxLength": 100,
+                  "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                },
+                "category": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 180
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 180
+                },
+                "excerpt": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1200
+                },
+                "body": {
+                  "type": "string",
+                  "maxLength": 30000
+                },
+                "date": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "const": ""
+                    },
+                    {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                    }
+                  ]
+                },
+                "published": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "slug",
+                "category",
+                "title",
+                "excerpt",
+                "body",
+                "date",
+                "published"
+              ]
+            }
+          },
+          "newsletter": {
+            "type": "object",
+            "properties": {
+              "eyebrow": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 180
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 180
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1200
+              }
+            },
+            "required": ["eyebrow", "title", "description"]
+          },
+          "contact": {
+            "type": "object",
+            "properties": {
+              "eyebrow": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 180
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 180
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1200
+              },
+              "formNotice": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1200
+              }
+            },
+            "required": ["eyebrow", "title", "description", "formNotice"]
+          }
+        },
+        "required": [
+          "site",
+          "hero",
+          "about",
+          "principles",
+          "practiceIntro",
+          "practices",
+          "peopleIntro",
+          "people",
+          "culture",
+          "quote",
+          "insightsIntro",
+          "insights",
+          "newsletter",
+          "contact"
+        ],
+        "description": "Full editable content document. Practice/person ids and insight slugs must be unique within each collection. Published articles require both body and date. Paragraphs and article bodies are plain text, never executed HTML. Image paths must be same-origin absolute paths or HTTPS URLs."
+      },
+      "ContentState": {
+        "type": "object",
+        "required": ["content", "revision", "updatedAt", "publishedAt"],
+        "properties": {
+          "content": {
+            "$ref": "#/components/schemas/SiteContent"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "Credentials": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 12,
+            "maxLength": 128
+          }
+        },
+        "required": ["email", "password"]
+      },
+      "RevisionInput": {
+        "type": "object",
+        "required": ["revision"],
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "EnquiryInput": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          },
+          "phone": {
+            "default": "",
+            "type": "string",
+            "maxLength": 40
+          },
+          "area": {
+            "type": "string",
+            "enum": [
+              "Corporate & Commercial",
+              "Dispute Resolution",
+              "Real Estate & Property",
+              "Technology, GRC & Innovation",
+              "Careers / Internship",
+              "Other"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 5000
+          },
+          "consent": {
+            "type": "boolean",
+            "const": true
+          },
+          "website": {
+            "default": "",
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "required": ["name", "email", "area", "message", "consent"]
+      },
+      "SubscriptionInput": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          },
+          "consent": {
+            "type": "boolean",
+            "const": true
+          },
+          "website": {
+            "default": "",
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "required": ["email", "consent"]
+      },
+      "Enquiry": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "email",
+          "phone",
+          "area",
+          "message",
+          "status",
+          "createdAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "area": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["new", "read", "archived"]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": ["error"],
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": ["code", "message"],
+            "properties": {
+              "code": {
+                "type": "string",
+                "examples": [
+                  "VALIDATION_ERROR",
+                  "UNAUTHENTICATED",
+                  "INVALID_ORIGIN",
+                  "CONFLICT",
+                  "RATE_LIMITED"
+                ]
+              },
+              "message": {
+                "type": "string"
+              },
+              "fields": {
+                "type": "object",
+                "description": "Optional flattened Zod validation details.",
+                "properties": {
+                  "formErrors": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "fieldErrors": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "responses": {
+      "Error400": {
+        "description": "Malformed JSON",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Error401": {
+        "description": "Authentication required or invalid credentials",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Error403": {
+        "description": "Origin rejected or setup disabled",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Error404": {
+        "description": "Resource not found",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Error409": {
+        "description": "Stale content revision",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Error413": {
+        "description": "Request exceeds byte limit",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Error415": {
+        "description": "Unsupported Content-Type",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Error422": {
+        "description": "Invalid fields or image",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Error429": {
+        "description": "Rate limit exceeded",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Error500": {
+        "description": "Unexpected server error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "examples": {
+      "InitialContent": {
+        "value": {
+          "site": {
+            "name": "Henzel & Whitaker",
+            "descriptor": "Attorneys & Legal Consultants",
+            "tagline": "Independent thinking. Commercial perspective.",
+            "location": "Nigeria · International outlook",
+            "email": "",
+            "phone": "",
+            "address": "",
+            "linkedIn": "",
+            "instagram": "",
+            "x": "",
+            "seoTitle": "Henzel & Whitaker | Clarity for complex decisions",
+            "seoDescription": "An independent legal practice with a Nigerian foundation and an international outlook. Commercially minded counsel for business, property, disputes and technology.",
+            "footerText": "Commercially minded legal counsel, grounded in professional integrity and a clear understanding of business.",
+            "legalNotice": "Website enquiries do not create a solicitor-client relationship. Please do not send confidential or time-sensitive information. This website is a concept pending confirmation of the firm’s registration, professional authorisations, team and contact details."
+          },
+          "hero": {
+            "eyebrow": "A considered approach to the law",
+            "title": "Clarity for\ncomplex decisions.",
+            "description": "Commercially minded legal counsel for businesses, institutions and individuals navigating the decisions that matter.",
+            "image": "/images/architecture.jpg",
+            "imageAlt": "A considered perspective on contemporary glass architecture",
+            "note": "Thoughtful counsel. Purposeful outcomes."
+          },
+          "about": {
+            "eyebrow": "The firm",
+            "title": "Legal insight.\nCommercial understanding.",
+            "paragraphs": [
+              "Henzel & Whitaker is being built as an independent, commercially focused legal practice with a Nigerian foundation and an international outlook.",
+              "We bring rigorous legal analysis and practical judgement to the commercial realities behind each instruction. Our ambition is to build enduring relationships through careful work, clear advice and professional integrity.",
+              "From building businesses and structuring transactions to protecting assets, resolving disputes and responding to technological change, our work begins with understanding what matters to you."
+            ],
+            "image": "/images/office.jpg",
+            "imageAlt": "Natural light in a contemporary professional workspace",
+            "imageCaption": "A wider perspective. A clear way forward."
+          },
+          "principles": [
+            {
+              "title": "Judgement",
+              "description": "Advice grounded in context and consequence."
+            },
+            {
+              "title": "Precision",
+              "description": "Careful thinking. Disciplined execution."
+            },
+            {
+              "title": "Partnership",
+              "description": "Trust, responsiveness and shared purpose."
+            }
+          ],
+          "practiceIntro": {
+            "eyebrow": "Our expertise",
+            "title": "Connected thinking.\nFocused expertise.",
+            "description": "Complementary areas of practice, brought together around your objectives. Our proposed practice groups draw on appropriately qualified practitioners and specialist support where required."
+          },
+          "practices": [
+            {
+              "id": "corporate-commercial",
+              "category": "Corporate & Commercial",
+              "title": "Business, capital & enterprise",
+              "description": "Legal support for businesses, investors and organisations across their commercial lifecycle, from formation and governance to complex transactions.",
+              "services": [
+                "Mergers & Acquisitions",
+                "Tax",
+                "Energy",
+                "Maritime",
+                "Commercial Contracts",
+                "Governance"
+              ]
+            },
+            {
+              "id": "dispute-resolution",
+              "category": "Dispute Resolution",
+              "title": "Resolving what matters",
+              "description": "Strategic representation and dispute management focused on understanding risk, protecting interests and pursuing proportionate outcomes.",
+              "services": [
+                "Commercial Litigation",
+                "Arbitration",
+                "Mediation",
+                "Debt Recovery",
+                "Employment Disputes"
+              ]
+            },
+            {
+              "id": "real-estate-property",
+              "category": "Real Estate & Property",
+              "title": "Confidence in every transaction",
+              "description": "Practical legal advice for property owners, developers, investors, landlords, tenants and businesses undertaking real estate projects.",
+              "services": [
+                "Acquisitions & Disposals",
+                "Title Due Diligence",
+                "Development",
+                "Joint Ventures",
+                "Tenancy",
+                "Construction"
+              ]
+            },
+            {
+              "id": "technology-grc",
+              "category": "Technology, GRC & Innovation",
+              "title": "Law for a changing world",
+              "description": "Helping organisations navigate legal, regulatory and governance issues arising from technology, data and digital transformation.",
+              "services": [
+                "Data Protection",
+                "Cybersecurity Governance",
+                "AI Governance",
+                "Technology Contracts",
+                "GRC",
+                "Fintech"
+              ]
+            }
+          ],
+          "peopleIntro": {
+            "eyebrow": "Our people",
+            "title": "Good counsel\nstarts with people.",
+            "description": "We are developing a collaborative team of experienced practitioners and emerging legal talent. Meet the people behind the practice as our team and specialist capabilities are confirmed."
+          },
+          "people": [],
+          "culture": {
+            "eyebrow": "People & culture",
+            "title": "High standards.\nShared purpose.",
+            "description": "The quality of a law firm is shaped by how its people think, collaborate, learn and take responsibility. We are building an environment where excellent work and professional development reinforce one another.",
+            "values": [
+              {
+                "title": "Intellectual curiosity",
+                "description": "Clear thinking, continuous learning and the confidence to ask better questions."
+              },
+              {
+                "title": "Professional integrity",
+                "description": "Honesty, discretion, independence and respect for our professional obligations."
+              },
+              {
+                "title": "Collaborative excellence",
+                "description": "The right minds for each matter. Knowledge shared across practice groups."
+              },
+              {
+                "title": "Developing future talent",
+                "description": "Meaningful opportunities for associates, trainees and interns through supervision and practical learning."
+              },
+              {
+                "title": "Commercial perspective",
+                "description": "An understanding of the wider objectives and risks behind the legal question."
+              }
+            ]
+          },
+          "quote": {
+            "text": "The measure of good counsel is the clarity and confidence it brings to the decision ahead.",
+            "attribution": "Our approach to client service"
+          },
+          "insightsIntro": {
+            "eyebrow": "Perspectives",
+            "title": "A perspective\nworth considering.",
+            "description": "The questions shaping business, regulation and the world ahead. Explore the themes behind our thinking."
+          },
+          "insights": [
+            {
+              "slug": "foundations-for-growth",
+              "category": "Corporate & Commercial",
+              "title": "Building sound foundations for business growth",
+              "excerpt": "Why governance, contracts and clear decision-making matter as businesses scale.",
+              "body": "",
+              "date": "",
+              "published": false
+            },
+            {
+              "slug": "ai-and-governance",
+              "category": "Technology & GRC",
+              "title": "AI adoption and the questions businesses should ask",
+              "excerpt": "Accountability, risk ownership and responsible deployment in a changing landscape.",
+              "body": "",
+              "date": "",
+              "published": false
+            },
+            {
+              "slug": "property-due-diligence",
+              "category": "Real Estate",
+              "title": "Property due diligence: beyond the documents",
+              "excerpt": "Understanding title, approvals, transaction structure and the risks that can follow.",
+              "body": "",
+              "date": "",
+              "published": false
+            }
+          ],
+          "newsletter": {
+            "eyebrow": "The H&W briefing",
+            "title": "Stay informed.\nThink ahead.",
+            "description": "Occasional legal and business insights, firm news and selected updates. A considered perspective, delivered to your inbox."
+          },
+          "contact": {
+            "eyebrow": "Start a conversation",
+            "title": "What matters to you\nmatters to us.",
+            "description": "For legal services, professional collaborations, careers or media enquiries, tell us how we can help.",
+            "formNotice": "Please share only a brief overview. Do not include confidential or time-sensitive information. Submitting an enquiry does not create a solicitor-client relationship."
+          }
+        }
+      }
+    }
+  }
+}

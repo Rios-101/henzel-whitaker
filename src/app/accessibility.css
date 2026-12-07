@@ -1,0 +1,83 @@
+/* Secondary text must stay readable on the warm paper backgrounds. */
+html
+  body
+  :is(
+    .principles > div > span,
+    .principles p,
+    .section-heading > p,
+    .section-heading > div + div,
+    .people-statement p,
+    .culture-grid > div > p,
+    .culture-values summary > span:first-child,
+    .culture-values details > p,
+    .quote-section .eyebrow,
+    .insight-meta,
+    .insight-card > p,
+    .newsletter-grid p,
+    .contact-copy > p,
+    .contact-details > p,
+    .consent,
+    .form-submit > p
+  ) {
+  color: #58664e;
+}
+html body .abstract-mark {
+  color: #718265;
+}
+html body #expertise .section-heading > p {
+  color: #b2c0ad;
+}
+html body .art-index {
+  color: #43543e;
+}
+.admin-shell
+  :is(
+    .workspace-label,
+    .workspace-label > span,
+    .admin-sidebar nav button,
+    .admin-sidebar-bottom small,
+    .admin-sidebar-bottom > button,
+    .admin-topbar > div,
+    .admin-topbar > a,
+    .admin-page-head p,
+    .admin-page-head .eyebrow,
+    .draft-status,
+    .overview-card > span,
+    .overview-card small,
+    .welcome-panel p,
+    .welcome-panel .eyebrow,
+    .workflow-panel > .eyebrow,
+    .workflow-panel > div > span,
+    .workflow-panel p,
+    .admin-tip,
+    .admin-footer,
+    .page-editor > nav > button,
+    .editor-heading .eyebrow,
+    .editor-heading p,
+    .admin-field small,
+    .admin-switch small,
+    .admin-image-field small,
+    .account-settings p,
+    .admin-empty,
+    .table-heading,
+    .table-row,
+    .table-row time,
+    .history-row strong,
+    .history-row small,
+    .enquiry-item strong,
+    .enquiry-item summary > div > span,
+    .enquiry-item time,
+    .enquiry-message > p,
+    .enquiry-message > div
+  ) {
+  color: #586a4b;
+}
+.admin-login
+  :is(
+    .login-form-wrap > p,
+    .login-form-wrap > .eyebrow,
+    .login-note,
+    .login-copyright
+  ) {
+  color: #5e6d53;
+}
